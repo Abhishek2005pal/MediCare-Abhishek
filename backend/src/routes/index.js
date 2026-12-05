@@ -1,0 +1,28 @@
+const express = require('express')
+const healthRoutes = require('./health.routes')
+const authRoutes = require('./auth.routes')
+const profileRoutes = require('./profile.routes')
+const doctorsRoutes = require('./doctors.routes')
+const adminDoctorsRoutes = require('./adminDoctors.routes')
+const appointmentsRoutes = require('./appointments.routes')
+const doctorQueueRoutes = require('./doctorQueue.routes')
+const prescriptionsRoutes = require('./prescriptions.routes')
+const medicinesRoutes = require('./medicines.routes')
+const labBookingsRoutes = require('./labBookings.routes')
+const ordersRoutes = require('./orders.routes')
+
+const router = express.Router()
+
+router.use('/auth', authRoutes)
+router.use('/profile', profileRoutes)
+router.use('/doctors', doctorsRoutes)
+router.use('/admin/doctors', adminDoctorsRoutes)
+router.use('/appointments', appointmentsRoutes)
+router.use('/prescriptions', prescriptionsRoutes)
+router.use('/medicines', medicinesRoutes)
+router.use('/lab-bookings', labBookingsRoutes)
+router.use('/orders', ordersRoutes)
+router.use('/doctor', doctorQueueRoutes)
+router.use(healthRoutes)
+
+module.exports = router
