@@ -47,6 +47,7 @@ function toSummary(prescription) {
     },
     notes: prescription.notes,
     createdAt: prescription.created_at,
+    medicineCount: Number(prescription.medicine_count || 0),
   }
 }
 

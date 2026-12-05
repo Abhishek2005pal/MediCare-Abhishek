@@ -74,7 +74,8 @@ async function findPatientNextAppointment(userId, executor = pool) {
 
 async function findPatientRecentVisits(userId, executor = pool) {
   const [rows] = await executor.execute(
-    `SELECT a.appointment_date, a.reason, a.status, u.name AS doctor_name
+    `SELECT a.id, a.appointment_date, a.slot_time, a.reason, a.status,
+            u.name AS doctor_name
      FROM appointments a
      JOIN patients p ON p.id = a.patient_id
      JOIN doctors d ON d.id = a.doctor_id

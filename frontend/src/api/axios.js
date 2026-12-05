@@ -23,7 +23,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const isIncorrectCurrentPassword =
+      error.response?.status === 401 &&
+      error.config?.url?.replace(/\/+$/, '').endsWith('/profile/password') &&
+      error.response?.data?.message === 'Current password is incorrect.'
+
+    if (error.response?.status === 401 && !isIncorrectCurrentPassword) {
       localStorage.removeItem(TOKEN_KEY)
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
 

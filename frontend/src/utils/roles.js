@@ -20,6 +20,7 @@ export const ROLE_MENUS = {
     { label: 'Prescriptions', path: '/patient/prescriptions', icon: 'P' },
     { label: 'Lab Tests', path: '/patient/lab-tests', icon: 'L' },
     { label: 'Pharmacy', path: '/patient/pharmacy', icon: 'M' },
+    { label: 'Orders', path: '/patient/orders', icon: 'O' },
     { label: 'Profile', path: '/patient/profile', icon: 'U' },
   ],
   DOCTOR: [
@@ -32,6 +33,7 @@ export const ROLE_MENUS = {
     { label: 'Dashboard', path: '/pharmacy/dashboard', icon: 'D' },
     { label: 'Medicines', path: '/pharmacy/medicines', icon: 'M' },
     { label: 'Orders', path: '/pharmacy/orders', icon: 'O' },
+    { label: 'Profile', path: '/pharmacy/profile', icon: 'U' },
   ],
   ADMIN: [
     { label: 'Overview', path: '/admin/dashboard', icon: 'D' },
@@ -42,5 +44,6 @@ export const ROLE_MENUS = {
     { label: 'Medicines', path: '/admin/medicines', icon: 'M' },
     { label: 'Lab Tests', path: '/admin/lab-tests', icon: 'L' },
     { label: 'Orders', path: '/admin/orders', icon: 'O' },
+    { label: 'Profile', path: '/admin/profile', icon: 'U' },
   ],
 }

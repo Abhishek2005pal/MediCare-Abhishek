@@ -84,6 +84,7 @@ async function updateByUserId(userId, fields, executor = pool) {
   const columns = {
     timings: 'timings',
     consultation_fee: 'consultation_fee',
+    experience_years: 'experience_years',
     specialization: 'specialization',
     bio: 'bio',
     qualifications: 'qualifications',

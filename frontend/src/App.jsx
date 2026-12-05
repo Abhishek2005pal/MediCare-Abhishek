@@ -1,12 +1,33 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
+import { CartProvider } from './context/CartContext'
 import AppLayout from './layouts/AppLayout'
 import ForbiddenPage from './pages/ForbiddenPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import RegisterPage from './pages/RegisterPage'
+import FindDoctorsPage from './pages/FindDoctorsPage'
+import DoctorProfilePage from './pages/DoctorProfilePage'
+import BookingPage from './pages/BookingPage'
+import WritePrescriptionPage from './pages/WritePrescriptionPage'
+import PatientPrescriptionsPage from './pages/PatientPrescriptionsPage'
+import PatientPrescriptionDetailPage from './pages/PatientPrescriptionDetailPage'
+import PharmacyPage from './pages/PharmacyPage'
+import PatientOrdersPage from './pages/PatientOrdersPage'
+import MedicineManagementPage from './pages/MedicineManagementPage'
+import OrderManagementPage from './pages/OrderManagementPage'
+import PatientDashboardPage from './pages/PatientDashboardPage'
+import DoctorDashboardPage from './pages/DoctorDashboardPage'
+import PharmacistDashboardPage from './pages/PharmacistDashboardPage'
+import AdminDashboardPage from './pages/AdminDashboardPage'
+import AdminDoctorsPage from './pages/AdminDoctorsPage'
+import AdminPatientsPage from './pages/AdminPatientsPage'
+import AdminRecordsPage from './pages/AdminRecordsPage'
+import ProfilePage from './pages/ProfilePage'
+import PatientLabTestsPage from './pages/PatientLabTestsPage'
+import AdminLabTestsPage from './pages/AdminLabTestsPage'
 import ProtectedRoute from './routes/ProtectedRoute'
 import useAuth from './hooks/useAuth'
 import Spinner from './components/Spinner'
@@ -46,13 +67,17 @@ function AppRoutes() {
         }
       >
         <Route index element={<RoleIndex role="PATIENT" />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Patient Dashboard" />} />
+        <Route path="dashboard" element={<PatientDashboardPage />} />
         <Route path="appointments" element={<PlaceholderPage title="My Appointments" />} />
-        <Route path="doctors" element={<PlaceholderPage title="Find Doctors" />} />
-        <Route path="prescriptions" element={<PlaceholderPage title="Prescriptions" />} />
-        <Route path="lab-tests" element={<PlaceholderPage title="Lab Tests" />} />
-        <Route path="pharmacy" element={<PlaceholderPage title="Pharmacy" />} />
-        <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+        <Route path="doctors" element={<FindDoctorsPage />} />
+        <Route path="doctors/:id" element={<DoctorProfilePage />} />
+        <Route path="book/:doctorId" element={<BookingPage />} />
+        <Route path="prescriptions" element={<PatientPrescriptionsPage />} />
+        <Route path="prescriptions/:id" element={<PatientPrescriptionDetailPage />} />
+        <Route path="lab-tests" element={<PatientLabTestsPage />} />
+        <Route path="pharmacy" element={<PharmacyPage />} />
+        <Route path="orders" element={<PatientOrdersPage />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route
@@ -64,10 +89,11 @@ function AppRoutes() {
         }
       >
         <Route index element={<RoleIndex role="DOCTOR" />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Doctor Dashboard" />} />
+        <Route path="dashboard" element={<DoctorDashboardPage />} />
         <Route path="queue" element={<PlaceholderPage title="Today's Queue" />} />
         <Route path="appointments" element={<PlaceholderPage title="Appointments" />} />
-        <Route path="profile" element={<PlaceholderPage title="Profile" />} />
+        <Route path="prescriptions/new/:appointmentId" element={<WritePrescriptionPage />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route
@@ -79,9 +105,10 @@ function AppRoutes() {
         }
       >
         <Route index element={<RoleIndex role="PHARMACIST" />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Pharmacist Dashboard" />} />
-        <Route path="medicines" element={<PlaceholderPage title="Medicines" />} />
-        <Route path="orders" element={<PlaceholderPage title="Orders" />} />
+        <Route path="dashboard" element={<PharmacistDashboardPage />} />
+        <Route path="medicines" element={<MedicineManagementPage />} />
+        <Route path="orders" element={<OrderManagementPage />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route
@@ -93,14 +120,15 @@ function AppRoutes() {
         }
       >
         <Route index element={<RoleIndex role="ADMIN" />} />
-        <Route path="dashboard" element={<PlaceholderPage title="Admin Overview" />} />
-        <Route path="doctors" element={<PlaceholderPage title="Doctors" />} />
-        <Route path="patients" element={<PlaceholderPage title="Patients" />} />
-        <Route path="appointments" element={<PlaceholderPage title="Appointments" />} />
-        <Route path="prescriptions" element={<PlaceholderPage title="Prescriptions" />} />
-        <Route path="medicines" element={<PlaceholderPage title="Medicines" />} />
-        <Route path="lab-tests" element={<PlaceholderPage title="Lab Tests" />} />
-        <Route path="orders" element={<PlaceholderPage title="Orders" />} />
+        <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route path="doctors" element={<AdminDoctorsPage />} />
+        <Route path="patients" element={<AdminPatientsPage />} />
+        <Route path="appointments" element={<AdminRecordsPage type="appointments" />} />
+        <Route path="prescriptions" element={<AdminRecordsPage type="prescriptions" />} />
+        <Route path="medicines" element={<MedicineManagementPage />} />
+        <Route path="lab-tests" element={<AdminLabTestsPage />} />
+        <Route path="orders" element={<OrderManagementPage readOnly />} />
+        <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="/" element={<HomeRedirect />} />
@@ -114,7 +142,9 @@ function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-          <AppRoutes />
+          <CartProvider>
+            <AppRoutes />
+          </CartProvider>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

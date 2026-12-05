@@ -97,6 +97,7 @@ const profileSchema = z
     emergency_contact: phoneSchema.nullable().optional(),
     timings: doctorTimingsSchema.optional(),
     consultation_fee: z.number().finite().min(0).max(99999999.99).optional(),
+    experience_years: z.number().int().min(0).max(65535).optional(),
     specialization: z.string().trim().min(1).max(100).optional(),
     bio: z.string().max(5000).nullable().optional(),
     qualifications: z.string().trim().min(1).max(255).optional(),
@@ -379,6 +380,7 @@ const prescriptionListQuerySchema = z
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(10),
     search: z.string().trim().max(120).optional(),
+    status: z.enum(['CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW']).optional(),
   })
   .strict()
 
@@ -394,6 +396,57 @@ const labBookingOrderSchema = z
   .object({
     appointmentId: z.number().int().positive(),
     labTestId: z.number().int().positive(),
+  })
+  .strict()
+
+const labBookingCreateSchema = z
+  .object({
+    labTestId: z.number().int().positive(),
+    bookingDate: calendarDateSchema,
+  })
+  .strict()
+
+const labBookingListQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+    search: z.string().trim().max(120).optional(),
+    status: z.enum(['BOOKED', 'SAMPLE_COLLECTED', 'REPORT_READY']).optional(),
+  })
+  .strict()
+
+const labBookingStatusSchema = z
+  .object({
+    status: z.enum(['BOOKED', 'SAMPLE_COLLECTED', 'REPORT_READY']),
+  })
+  .strict()
+
+const labTestCreateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150),
+    description: z.string().max(5000).nullable().optional(),
+    price: z.number().finite().min(0).max(99999999.99),
+    turnaroundHours: z.number().int().min(0).max(65535),
+  })
+  .strict()
+
+const labTestUpdateSchema = z
+  .object({
+    name: z.string().trim().min(1).max(150).optional(),
+    description: z.string().max(5000).nullable().optional(),
+    price: z.number().finite().min(0).max(99999999.99).optional(),
+    turnaroundHours: z.number().int().min(0).max(65535).optional(),
+  })
+  .strict()
+  .refine((fields) => Object.keys(fields).length > 0, {
+    message: 'Provide at least one lab test field to update.',
+  })
+
+const labTestListQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+    search: z.string().trim().max(120).optional(),
   })
   .strict()
 
@@ -428,7 +481,13 @@ module.exports = {
   doctorStatusSchema,
   doctorTimingsSchema,
   doctorUpdateSchema,
+  labBookingCreateSchema,
+  labBookingListQuerySchema,
   labBookingOrderSchema,
+  labBookingStatusSchema,
+  labTestCreateSchema,
+  labTestListQuerySchema,
+  labTestUpdateSchema,
   loginSchema,
   medicineCreateSchema,
   medicineListQuerySchema,

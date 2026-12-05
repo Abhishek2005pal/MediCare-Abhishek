@@ -49,6 +49,11 @@ function buildListConditions(filters, user) {
     values.push(pattern, pattern)
   }
 
+  if (filters.status) {
+    conditions.push('a.status = ?')
+    values.push(filters.status)
+  }
+
   return {
     where: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '',
     values,
@@ -155,7 +160,10 @@ async function findMany(filters, user, pagination, executor = pool) {
     `SELECT pr.id, pr.appointment_id, pr.patient_id, pr.doctor_id,
             pr.notes, pr.created_at, a.appointment_date, a.slot_time,
             a.status AS appointment_status, pu.name AS patient_name,
-            du.name AS doctor_name, d.specialization
+            du.name AS doctor_name, d.specialization,
+            (SELECT COUNT(*)
+             FROM prescription_items pi
+             WHERE pi.prescription_id = pr.id) AS medicine_count
      ${PRESCRIPTION_JOINS}
      ${where}
      ORDER BY pr.created_at DESC, pr.id DESC

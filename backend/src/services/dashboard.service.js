@@ -46,7 +46,9 @@ async function getPatientDashboard(userId) {
         }
       : null,
     recentVisits: recentVisits.map((visit) => ({
+      id: Number(visit.id),
       date: formatDate(visit.appointment_date),
+      time: visit.slot_time,
       doctor: visit.doctor_name,
       reason: visit.reason,
       status: visit.status,

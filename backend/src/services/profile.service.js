@@ -19,6 +19,7 @@ const PROFILE_FIELDS_BY_ROLE = {
   DOCTOR: [
     'timings',
     'consultation_fee',
+    'experience_years',
     'specialization',
     'bio',
     'qualifications',
