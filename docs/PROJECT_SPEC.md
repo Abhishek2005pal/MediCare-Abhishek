@@ -5,7 +5,8 @@ You are my senior full-stack engineer. We are building "MediCare - Smart Hospita
 STACK (fixed)
 - Frontend: React (Vite), React Router, Axios, Tailwind CSS, React Hook Form, Recharts, date-fns.
 - Backend: Node.js + Express, mysql2 (raw SQL, connection pool with connectionLimit 5), jsonwebtoken, bcrypt, zod, cors, dotenv, helmet, morgan. Swagger is a bonus.
-- Database: MySQL (develop on MySQL 8 locally; final hosting on FreeSQLDatabase which has a 5 MB limit, few connections and possibly an older MySQL). Keep the schema portable: store JSON as TEXT, never store files in the DB (store URLs/filenames only).
+- Database: hosted MySQL only (FreeSQLDatabase, 5 MB limit, few connections, MySQL 5.5.62 and 8 compatible). The database must already exist; setup scripts only manage tables. Keep the schema portable: store JSON as TEXT, never store files in the DB (store URLs/filenames only).
+- Configure the hosted credentials in `backend/.env` from `.env.example`. Run `npm run db:check` from `backend/` to inspect the connection. For a fresh reset, `npm run db:setup` drops every table in the configured database before seeding; alternatively, select the existing database in phpMyAdmin and import `database/medicare_dump.sql`.
 
 FOLDER STRUCTURE (must follow exactly)
 medicare/

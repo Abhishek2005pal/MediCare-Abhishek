@@ -38,7 +38,7 @@ async function updateByUserId(userId, fields, executor = pool) {
 
   const assignments = updates.map(([column]) => `${column} = ?`).join(', ')
   await executor.execute(
-    `UPDATE patients SET ${assignments} WHERE user_id = ?`,
+    `UPDATE patients SET ${assignments}, updated_at = NOW() WHERE user_id = ?`,
     [...updates.map(([, value]) => value), userId],
   )
 }

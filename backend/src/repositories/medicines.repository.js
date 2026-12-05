@@ -175,7 +175,7 @@ async function updateMedicine(id, changes, executor = pool) {
 
   await executor.execute(
     `UPDATE medicines
-     SET ${assignments.join(', ')}
+     SET ${assignments.join(', ')}, updated_at = NOW()
      WHERE id = ? AND is_active = 1`,
     [...values, id],
   )
@@ -183,7 +183,7 @@ async function updateMedicine(id, changes, executor = pool) {
 
 async function softDeleteMedicine(id, executor = pool) {
   const [result] = await executor.execute(
-    'UPDATE medicines SET is_active = 0 WHERE id = ? AND is_active = 1',
+    'UPDATE medicines SET is_active = 0, updated_at = NOW() WHERE id = ? AND is_active = 1',
     [id],
   )
 
@@ -193,7 +193,7 @@ async function softDeleteMedicine(id, executor = pool) {
 async function decrementStock(id, quantity, executor = pool) {
   const [result] = await executor.execute(
     `UPDATE medicines
-     SET stock = stock - ?
+     SET stock = stock - ?, updated_at = NOW()
      WHERE id = ? AND is_active = 1 AND stock >= ?
        AND (expiry_date IS NULL OR expiry_date >= CURDATE())`,
     [quantity, id, quantity],
@@ -222,7 +222,7 @@ async function findForStockRestore(ids, executor = pool) {
 
 async function increaseStock(id, quantity, executor = pool) {
   const [result] = await executor.execute(
-    'UPDATE medicines SET stock = stock + ? WHERE id = ?',
+    'UPDATE medicines SET stock = stock + ?, updated_at = NOW() WHERE id = ?',
     [quantity, id],
   )
 

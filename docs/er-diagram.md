@@ -11,7 +11,7 @@ erDiagram
         enum role
         boolean is_active
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     doctors {
@@ -26,7 +26,7 @@ erDiagram
         text timings
         boolean is_available
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     patients {
@@ -39,7 +39,7 @@ erDiagram
         text allergies
         varchar emergency_contact
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     appointments {
@@ -52,7 +52,7 @@ erDiagram
         enum status
         tinyint active_slot
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     prescriptions {
@@ -62,7 +62,7 @@ erDiagram
         int patient_id FK
         text notes
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     prescription_items {
@@ -74,7 +74,7 @@ erDiagram
         varchar duration
         int quantity
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     medicines {
@@ -87,7 +87,7 @@ erDiagram
         date expiry_date
         boolean is_active
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     orders {
@@ -97,7 +97,7 @@ erDiagram
         decimal total_amount
         enum status
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     order_items {
@@ -116,7 +116,7 @@ erDiagram
         decimal price
         smallint turnaround_hours
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     lab_bookings {
@@ -128,7 +128,7 @@ erDiagram
         enum status
         varchar report_url
         timestamp created_at
-        timestamp updated_at
+        datetime updated_at "nullable"
     }
 
     reviews {

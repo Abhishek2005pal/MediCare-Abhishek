@@ -99,7 +99,7 @@ async function updateByUserId(userId, fields, executor = pool) {
 
   const assignments = updates.map(([column]) => `${column} = ?`).join(', ')
   await executor.execute(
-    `UPDATE doctors SET ${assignments} WHERE user_id = ?`,
+    `UPDATE doctors SET ${assignments}, updated_at = NOW() WHERE user_id = ?`,
     [...updates.map(([, value]) => value), userId],
   )
 }
@@ -350,7 +350,7 @@ async function updateRatingFromReviews(doctorId, executor = pool) {
        SELECT ROUND(AVG(rating), 2)
        FROM reviews
        WHERE doctor_id = ?
-     )
+     ), updated_at = NOW()
      WHERE id = ?`,
     [doctorId, doctorId],
   )
@@ -410,7 +410,7 @@ async function updateAdminDoctor(id, fields, executor = pool) {
 
   const assignments = updates.map(([column]) => `${column} = ?`).join(', ')
   await executor.execute(
-    `UPDATE doctors SET ${assignments} WHERE id = ?`,
+    `UPDATE doctors SET ${assignments}, updated_at = NOW() WHERE id = ?`,
     [...updates.map(([, value]) => value), id],
   )
 }
@@ -419,7 +419,7 @@ async function updateDoctorStatus(id, isActive, executor = pool) {
   await executor.execute(
     `UPDATE doctors d
      JOIN users u ON u.id = d.user_id
-     SET d.is_available = ?, u.is_active = ?
+     SET d.is_available = ?, u.is_active = ?, d.updated_at = NOW(), u.updated_at = NOW()
      WHERE d.id = ?`,
     [isActive ? 1 : 0, isActive ? 1 : 0, id],
   )

@@ -16,6 +16,7 @@ import PatientPrescriptionsPage from './pages/PatientPrescriptionsPage'
 import PatientPrescriptionDetailPage from './pages/PatientPrescriptionDetailPage'
 import PharmacyPage from './pages/PharmacyPage'
 import PatientOrdersPage from './pages/PatientOrdersPage'
+import PatientAppointmentsPage from './pages/PatientAppointmentsPage'
 import MedicineManagementPage from './pages/MedicineManagementPage'
 import OrderManagementPage from './pages/OrderManagementPage'
 import PatientDashboardPage from './pages/PatientDashboardPage'
@@ -68,7 +69,7 @@ function AppRoutes() {
       >
         <Route index element={<RoleIndex role="PATIENT" />} />
         <Route path="dashboard" element={<PatientDashboardPage />} />
-        <Route path="appointments" element={<PlaceholderPage title="My Appointments" />} />
+        <Route path="appointments" element={<PatientAppointmentsPage />} />
         <Route path="doctors" element={<FindDoctorsPage />} />
         <Route path="doctors/:id" element={<DoctorProfilePage />} />
         <Route path="book/:doctorId" element={<BookingPage />} />

@@ -280,10 +280,8 @@ async function sumAdminRevenue(userId, executor = pool) {
        FROM orders o
        WHERE o.status != 'CANCELLED'
      ), 0) AS value
-     WHERE EXISTS (
-       SELECT 1 FROM users admin
-       WHERE admin.id = ? AND admin.role = 'ADMIN' AND admin.is_active = 1
-     )`,
+     FROM users admin
+     WHERE admin.id = ? AND admin.role = 'ADMIN' AND admin.is_active = 1`,
     [userId],
   )
 }

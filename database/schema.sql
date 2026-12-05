@@ -1,19 +1,13 @@
-CREATE DATABASE IF NOT EXISTS medicare
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE medicare;
-
 CREATE TABLE users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name VARCHAR(120) NOT NULL,
-  email VARCHAR(255) NOT NULL,
+  email VARCHAR(191) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   phone VARCHAR(10) NOT NULL,
   role ENUM('ADMIN', 'DOCTOR', 'PATIENT', 'PHARMACIST') NOT NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -30,11 +24,10 @@ CREATE TABLE doctors (
   timings TEXT NOT NULL,
   is_available TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_doctors_user_id (user_id),
   KEY idx_doctors_specialization (specialization),
-  CONSTRAINT chk_doctors_rating CHECK (rating <= 5.00),
   CONSTRAINT fk_doctors_user
     FOREIGN KEY (user_id) REFERENCES users (id)
     ON UPDATE CASCADE ON DELETE RESTRICT
@@ -50,7 +43,7 @@ CREATE TABLE patients (
   allergies TEXT NULL,
   emergency_contact VARCHAR(10) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_patients_user_id (user_id),
   CONSTRAINT fk_patients_user
@@ -68,7 +61,7 @@ CREATE TABLE appointments (
   status ENUM('CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW') NOT NULL DEFAULT 'CONFIRMED',
   active_slot TINYINT NULL DEFAULT 1 COMMENT '1 while not cancelled; NULL when cancelled',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_appointments_active_slot (doctor_id, appointment_date, slot_time, active_slot),
   KEY idx_appointments_doctor_date (doctor_id, appointment_date),
@@ -88,7 +81,7 @@ CREATE TABLE prescriptions (
   patient_id INT UNSIGNED NOT NULL,
   notes TEXT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_prescriptions_appointment_id (appointment_id),
   KEY idx_prescriptions_doctor (doctor_id),
@@ -114,11 +107,9 @@ CREATE TABLE medicines (
   expiry_date DATE NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
-  KEY idx_medicines_name (name),
-  CONSTRAINT chk_medicines_price CHECK (price >= 0),
-  CONSTRAINT chk_medicines_stock CHECK (stock >= 0)
+  KEY idx_medicines_name (name)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE prescription_items (
@@ -130,10 +121,9 @@ CREATE TABLE prescription_items (
   duration VARCHAR(100) NOT NULL,
   quantity INT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   KEY idx_prescription_items_medicine (medicine_id),
-  CONSTRAINT chk_prescription_items_quantity CHECK (quantity >= 1),
   CONSTRAINT fk_prescription_items_prescription
     FOREIGN KEY (prescription_id) REFERENCES prescriptions (id)
     ON UPDATE CASCADE ON DELETE CASCADE,
@@ -149,11 +139,10 @@ CREATE TABLE orders (
   total_amount DECIMAL(10, 2) UNSIGNED NOT NULL DEFAULT 0.00,
   status ENUM('PENDING', 'DELIVERED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   KEY idx_orders_patient (patient_id),
   KEY idx_orders_prescription (prescription_id),
-  CONSTRAINT chk_orders_total_amount CHECK (total_amount >= 0),
   CONSTRAINT fk_orders_patient
     FOREIGN KEY (patient_id) REFERENCES patients (id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -171,8 +160,6 @@ CREATE TABLE order_items (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_order_items_medicine (medicine_id),
-  CONSTRAINT chk_order_items_qty CHECK (qty >= 1),
-  CONSTRAINT chk_order_items_price CHECK (price >= 0),
   CONSTRAINT fk_order_items_order
     FOREIGN KEY (order_id) REFERENCES orders (id)
     ON UPDATE CASCADE ON DELETE CASCADE,
@@ -188,9 +175,8 @@ CREATE TABLE lab_tests (
   price DECIMAL(10, 2) UNSIGNED NOT NULL DEFAULT 0.00,
   turnaround_hours SMALLINT UNSIGNED NOT NULL DEFAULT 24,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  CONSTRAINT chk_lab_tests_price CHECK (price >= 0)
+  updated_at DATETIME NULL DEFAULT NULL,
+  PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE lab_bookings (
@@ -202,7 +188,7 @@ CREATE TABLE lab_bookings (
   status ENUM('BOOKED', 'SAMPLE_COLLECTED', 'REPORT_READY') NOT NULL DEFAULT 'BOOKED',
   report_url VARCHAR(2048) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_at DATETIME NULL DEFAULT NULL,
   PRIMARY KEY (id),
   KEY idx_lab_bookings_patient (patient_id),
   KEY idx_lab_bookings_lab_test (lab_test_id),
@@ -230,7 +216,6 @@ CREATE TABLE reviews (
   UNIQUE KEY uq_reviews_appointment_id (appointment_id),
   KEY idx_reviews_doctor (doctor_id),
   KEY idx_reviews_patient (patient_id),
-  CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
   CONSTRAINT fk_reviews_appointment
     FOREIGN KEY (appointment_id) REFERENCES appointments (id)
     ON UPDATE CASCADE ON DELETE RESTRICT,

@@ -8,7 +8,9 @@
     "test:booking-race": "node scripts/test-concurrent-bookings.js",
     "test:order-race": "node scripts/test-concurrent-orders.js",
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "db:setup": "node scripts/reset-db.js --yes",
+    "db:check": "node scripts/check-db.js"
   },
   "keywords": [],
   "author": "",

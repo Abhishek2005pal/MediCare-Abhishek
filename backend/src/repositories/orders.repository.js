@@ -195,7 +195,7 @@ async function findItemsForRestore(id, executor = pool) {
 async function updatePendingStatus(id, status, executor = pool) {
   const [result] = await executor.execute(
     `UPDATE orders
-     SET status = ?
+     SET status = ?, updated_at = NOW()
      WHERE id = ? AND status = 'PENDING'`,
     [status, id],
   )

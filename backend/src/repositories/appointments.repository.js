@@ -343,7 +343,7 @@ async function findTodayQueue(user, search, pagination, executor = pool) {
 async function cancel(id, executor = pool) {
   await executor.execute(
     `UPDATE appointments
-     SET status = 'CANCELLED', active_slot = NULL
+     SET status = 'CANCELLED', active_slot = NULL, updated_at = NOW()
      WHERE id = ? AND status = 'CONFIRMED'`,
     [id],
   )
@@ -352,7 +352,8 @@ async function cancel(id, executor = pool) {
 async function reschedule(id, appointment, executor = pool) {
   await executor.execute(
     `UPDATE appointments
-     SET doctor_id = ?, appointment_date = ?, slot_time = ?, reason = ?, active_slot = 1
+     SET doctor_id = ?, appointment_date = ?, slot_time = ?, reason = ?, active_slot = 1,
+         updated_at = NOW()
      WHERE id = ? AND status = 'CONFIRMED'`,
     [
       appointment.doctorId,
@@ -367,7 +368,7 @@ async function reschedule(id, appointment, executor = pool) {
 async function updateStatus(id, status, executor = pool) {
   await executor.execute(
     `UPDATE appointments
-     SET status = ?
+     SET status = ?, updated_at = NOW()
      WHERE id = ? AND status = 'CONFIRMED'`,
     [status, id],
   )

@@ -161,7 +161,7 @@ async function updateStatus(
 ) {
   const [result] = await executor.execute(
     `UPDATE lab_bookings
-     SET status = ?, report_url = COALESCE(?, report_url)
+     SET status = ?, report_url = COALESCE(?, report_url), updated_at = NOW()
      WHERE id = ? AND status = ?`,
     [status, reportUrl, id, expectedStatus],
   )

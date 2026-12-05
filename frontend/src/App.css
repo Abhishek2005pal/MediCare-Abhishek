@@ -3471,6 +3471,30 @@ a {
   min-width: 0;
 }
 
+.appointment-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(150px, 220px));
+  align-items: end;
+  gap: 12px;
+}
+
+.appointment-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.appointment-reschedule-form {
+  display: grid;
+  gap: 16px;
+}
+
+.appointment-reschedule-form > p {
+  margin: 0;
+  color: #738690;
+  font-size: 13px;
+}
+
 .pharmacy-heading,
 .orders-heading {
   display: flex;
@@ -3855,6 +3879,10 @@ a {
 
   .orders-heading .search-bar {
     width: 100%;
+  }
+
+  .appointment-filters {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .order-detail-summary {

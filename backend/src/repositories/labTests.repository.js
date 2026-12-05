@@ -79,7 +79,7 @@ async function update(id, changes, executor = pool) {
 
   const [result] = await executor.execute(
     `UPDATE lab_tests
-     SET ${assignments.join(', ')}
+     SET ${assignments.join(', ')}, updated_at = NOW()
      WHERE id = ?`,
     [...values, id],
   )

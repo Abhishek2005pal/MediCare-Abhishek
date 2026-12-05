@@ -74,14 +74,14 @@ async function updateProfile(id, fields, executor = pool) {
 
   const assignments = updates.map(([column]) => `${column} = ?`).join(', ')
   await executor.execute(
-    `UPDATE users SET ${assignments} WHERE id = ?`,
+    `UPDATE users SET ${assignments}, updated_at = NOW() WHERE id = ?`,
     [...updates.map(([, value]) => value), id],
   )
 }
 
 async function updatePasswordHash(id, passwordHash, executor = pool) {
   await executor.execute(
-    'UPDATE users SET password_hash = ? WHERE id = ?',
+    'UPDATE users SET password_hash = ?, updated_at = NOW() WHERE id = ?',
     [passwordHash, id],
   )
 }

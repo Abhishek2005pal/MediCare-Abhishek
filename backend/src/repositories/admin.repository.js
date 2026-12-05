@@ -67,7 +67,7 @@ async function setPatientActive(id, isActive, executor = pool) {
   const [result] = await executor.execute(
     `UPDATE users u
      JOIN patients p ON p.user_id = u.id
-     SET u.is_active = ?
+     SET u.is_active = ?, u.updated_at = NOW()
      WHERE p.id = ? AND u.role = 'PATIENT'`,
     [isActive ? 1 : 0, id],
   )

@@ -130,7 +130,7 @@ async function findForDoctorUpdate(id, doctorUserId, executor = pool) {
 
 async function updateNotes(id, notes, executor = pool) {
   await executor.execute(
-    'UPDATE prescriptions SET notes = ? WHERE id = ?',
+    'UPDATE prescriptions SET notes = ?, updated_at = NOW() WHERE id = ?',
     [notes, id],
   )
 }

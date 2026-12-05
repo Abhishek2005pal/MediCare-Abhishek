@@ -1,5 +1,3 @@
-USE medicare;
-
 INSERT INTO users (id, name, email, password_hash, phone, role, is_active) VALUES
 (1, 'MediCare Admin', 'admin@medicare.in', '$2b$10$okNTapSKif/gX37QA52iy.iXdeT.fd/pegXFDLvahQcEXGHkreRo.', '9876500001', 'ADMIN', 1),
 (2, 'Dr. Ananya Rao', 'dr.rao@medicare.in', '$2b$10$Z88qbW/nDBSfRY0MkpR4nucUJmsXQpuNkrE4idW15oVPANT8gfh0S', '9876500002', 'DOCTOR', 1),
