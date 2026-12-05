@@ -3478,6 +3478,10 @@ a {
   gap: 12px;
 }
 
+.doctor-queue-filters {
+  grid-template-columns: minmax(240px, 1fr);
+}
+
 .appointment-row-actions {
   display: flex;
   flex-wrap: wrap;

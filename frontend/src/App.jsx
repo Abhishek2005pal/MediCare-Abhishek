@@ -6,7 +6,6 @@ import AppLayout from './layouts/AppLayout'
 import ForbiddenPage from './pages/ForbiddenPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import RegisterPage from './pages/RegisterPage'
 import FindDoctorsPage from './pages/FindDoctorsPage'
 import DoctorProfilePage from './pages/DoctorProfilePage'
@@ -21,6 +20,8 @@ import MedicineManagementPage from './pages/MedicineManagementPage'
 import OrderManagementPage from './pages/OrderManagementPage'
 import PatientDashboardPage from './pages/PatientDashboardPage'
 import DoctorDashboardPage from './pages/DoctorDashboardPage'
+import DoctorAppointmentsPage from './pages/DoctorAppointmentsPage'
+import DoctorQueuePage from './pages/DoctorQueuePage'
 import PharmacistDashboardPage from './pages/PharmacistDashboardPage'
 import AdminDashboardPage from './pages/AdminDashboardPage'
 import AdminDoctorsPage from './pages/AdminDoctorsPage'
@@ -91,8 +92,8 @@ function AppRoutes() {
       >
         <Route index element={<RoleIndex role="DOCTOR" />} />
         <Route path="dashboard" element={<DoctorDashboardPage />} />
-        <Route path="queue" element={<PlaceholderPage title="Today's Queue" />} />
-        <Route path="appointments" element={<PlaceholderPage title="Appointments" />} />
+        <Route path="queue" element={<DoctorQueuePage />} />
+        <Route path="appointments" element={<DoctorAppointmentsPage />} />
         <Route path="prescriptions/new/:appointmentId" element={<WritePrescriptionPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
