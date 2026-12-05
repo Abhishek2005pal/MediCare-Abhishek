@@ -1,0 +1,832 @@
+{
+  "info": {
+    "_postman_id": "e8f54191-64f1-4f4f-94d8-23bde2eb191b",
+    "name": "MediCare API",
+    "description": "MediCare backend requests. Logout is client-side: clear the stored token. Registration always creates a PATIENT account, regardless of a role property in the request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "registerEmail",
+      "value": "new.patient@medicare.in"
+    },
+    {
+      "key": "doctorId",
+      "value": "1"
+    },
+    {
+      "key": "appointmentId",
+      "value": "20"
+    },
+    {
+      "key": "prescriptionId",
+      "value": "1"
+    },
+    {
+      "key": "labTestId",
+      "value": "1"
+    },
+    {
+      "key": "patientId",
+      "value": "1"
+    },
+    {
+      "key": "appointmentToManageId",
+      "value": "18"
+    },
+    {
+      "key": "appointmentDate",
+      "value": "2026-12-10"
+    },
+    {
+      "key": "appointmentMonth",
+      "value": "2026-12"
+    },
+    {
+      "key": "slotTime",
+      "value": "10:00"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Patient\",\n  \"email\": \"{{registerEmail}}\",\n  \"password\": \"patient123\",\n  \"phone\": \"9876543210\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Creates a PATIENT account and its empty patient profile. The ADMIN role in this sample is intentionally ignored."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"priya@medicare.in\",\n  \"password\": \"patient123\",\n  \"role\": \"PATIENT\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Successful login saves the JWT to the collection token variable. The role property is optional."
+          },
+          "response": []
+        },
+        {
+          "name": "Login as doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dr.rao@medicare.in\",\n  \"password\": \"doctor123\",\n  \"role\": \"DOCTOR\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Log in as the doctor whose appointment is being used by the prescription and lab-order examples."
+          },
+          "response": []
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me",
+            "description": "Returns the authenticated account and its patient or doctor profile."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "item": [
+        {
+          "name": "Update patient profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Priya Sharma\",\n  \"phone\": \"9876500008\",\n  \"address\": \"Andheri East, Mumbai\",\n  \"age\": 29,\n  \"gender\": \"Female\",\n  \"blood_group\": \"O+\",\n  \"allergies\": \"No known drug allergies\",\n  \"emergency_contact\": \"9876500108\"\n}"
+            },
+            "url": "{{baseUrl}}/profile",
+            "description": "Patient accounts may update their contact details and patient health information. Doctors may update timings, consultation_fee, specialization, bio, and qualifications. Admin and pharmacist accounts may update name and phone."
+          },
+          "response": []
+        },
+        {
+          "name": "Update doctor profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialization\": \"Cardiologist\",\n  \"qualifications\": \"MBBS, MD (General Medicine), DM (Cardiology)\",\n  \"consultation_fee\": 850,\n  \"bio\": \"Preventive cardiology and heart health consultations.\",\n  \"timings\": {\n    \"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\"],\n    \"start\": \"10:00\",\n    \"end\": \"17:00\",\n    \"slotMinutes\": 30,\n    \"lunch\": [\"13:00\", \"14:00\"]\n  }\n}"
+            },
+            "url": "{{baseUrl}}/profile",
+            "description": "Use a doctor JWT for this role-specific profile update."
+          },
+          "response": []
+        },
+        {
+          "name": "Change password",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"patient123\",\n  \"newPassword\": \"patient456\"\n}"
+            },
+            "url": "{{baseUrl}}/profile/password",
+            "description": "Requires the current password and a new password of at least six characters."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "Search doctors",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctors?search=fever&page=1&limit=10&sort=rating&availability=today"
+          },
+          "response": []
+        },
+        {
+          "name": "List specializations",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctors/specializations"
+          },
+          "response": []
+        },
+        {
+          "name": "Doctor profile and reviews",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}?page=1&limit=10"
+          },
+          "response": []
+        },
+        {
+          "name": "Review a completed appointment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"rating\": 5,\n  \"comment\": \"Clear explanation and helpful advice.\"\n}"
+            },
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/reviews"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin Doctors",
+      "item": [
+        {
+          "name": "Create doctor",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Neel Joshi\",\n  \"email\": \"dr.neel.joshi@medicare.in\",\n  \"password\": \"doctor123\",\n  \"phone\": \"9876500020\",\n  \"specialization\": \"General Physician\",\n  \"qualifications\": \"MBBS, MD (Family Medicine)\",\n  \"experience_years\": 8,\n  \"consultation_fee\": 600,\n  \"bio\": \"Primary care and preventive consultations.\",\n  \"timings\": {\n    \"days\": [\"MON\", \"TUE\", \"WED\", \"THU\", \"FRI\"],\n    \"start\": \"10:00\",\n    \"end\": \"17:00\",\n    \"slotMinutes\": 30,\n    \"lunch\": [\"13:00\", \"14:00\"]\n  }\n}"
+            },
+            "url": "{{baseUrl}}/admin/doctors"
+          },
+          "response": []
+        },
+        {
+          "name": "Update doctor",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultation_fee\": 650,\n  \"bio\": \"Updated primary-care information.\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/doctors/{{doctorId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate doctor",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/doctors/{{doctorId}}/status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Get doctor slots for a date",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/slots?date={{appointmentDate}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Get doctor calendar availability",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/availability?month={{appointmentMonth}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Book appointment as patient",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": {{doctorId}},\n  \"date\": \"{{appointmentDate}}\",\n  \"slotTime\": \"{{slotTime}}\",\n  \"reason\": \"General consultation.\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments",
+            "description": "Use a PATIENT token. Select an available date/time from the doctor slots request."
+          },
+          "response": []
+        },
+        {
+          "name": "Book appointment as admin",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{patientId}},\n  \"doctorId\": {{doctorId}},\n  \"date\": \"{{appointmentDate}}\",\n  \"slotTime\": \"{{slotTime}}\",\n  \"reason\": \"Admin-created appointment.\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments",
+            "description": "Use an ADMIN token. patientId is the patients table ID."
+          },
+          "response": []
+        },
+        {
+          "name": "List appointments",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/appointments?period=upcoming&page=1&limit=10&search=consultation"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel appointment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/appointments/{{appointmentToManageId}}/cancel",
+            "description": "Use the owning PATIENT token or an ADMIN token."
+          },
+          "response": []
+        },
+        {
+          "name": "Reschedule appointment",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": {{doctorId}},\n  \"date\": \"{{appointmentDate}}\",\n  \"slotTime\": \"10:30\",\n  \"reason\": \"Rescheduled consultation.\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentToManageId}}/reschedule",
+            "description": "Use the owning PATIENT token or an ADMIN token. Reschedule requires an available future slot."
+          },
+          "response": []
+        },
+        {
+          "name": "Today's doctor queue",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/doctor/queue/today?page=1&limit=10",
+            "description": "Use a DOCTOR token for that doctor's queue or an ADMIN token for the hospital-wide queue."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark appointment complete or no-show",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentToManageId}}/status",
+            "description": "Use the owning DOCTOR token or an ADMIN token. Only COMPLETED and NO_SHOW are accepted."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Prescriptions",
+      "item": [
+        {
+          "name": "Create prescription",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('prescriptionId', pm.response.json().prescription.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"notes\": \"Take the medicine after meals and stay hydrated.\",\n  \"items\": [\n    {\n      \"medicineId\": 1,\n      \"dose\": \"500 mg\",\n      \"frequency\": \"Twice daily\",\n      \"duration\": \"5 days\",\n      \"quantity\": 10\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/prescriptions",
+            "description": "Use a DOCTOR token and an appointment belonging to that doctor with status CONFIRMED or COMPLETED. Medicine IDs must refer to active medicines."
+          },
+          "response": []
+        },
+        {
+          "name": "Update prescription",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated advice: complete the full course.\"\n}"
+            },
+            "url": "{{baseUrl}}/prescriptions/{{prescriptionId}}",
+            "description": "Use the DOCTOR token that owns this prescription. You may send notes, items, or both."
+          },
+          "response": []
+        },
+        {
+          "name": "List prescriptions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/prescriptions?page=1&limit=10&search=advice",
+            "description": "PATIENT sees their own, DOCTOR sees prescriptions they wrote, and ADMIN sees all."
+          },
+          "response": []
+        },
+        {
+          "name": "Get prescription",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/prescriptions/{{prescriptionId}}",
+            "description": "Returns appointment, doctor, patient, advice, and medicine items. Historical items remain visible if a medicine is soft-deleted."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Medicine search",
+      "item": [
+        {
+          "name": "Autocomplete active medicines",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/medicines/search?q=para&page=1&limit=10",
+            "description": "Use a DOCTOR token. Results are active medicines only and are paginated."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lab bookings",
+      "item": [
+        {
+          "name": "Doctor orders lab test",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointmentId\": {{appointmentId}},\n  \"labTestId\": {{labTestId}}\n}"
+            },
+            "url": "{{baseUrl}}/lab-bookings/order",
+            "description": "Use a DOCTOR token and an appointment belonging to that doctor. The patient and doctor are taken from the appointment, not the request body."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

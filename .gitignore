@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.env
+
+# IDE and editor files
+.vscode/
+.idea/
+.history/
+*.suo
+*.user
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
