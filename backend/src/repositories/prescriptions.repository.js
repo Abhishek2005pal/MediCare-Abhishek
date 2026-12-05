@@ -16,6 +16,16 @@ function buildScope(user) {
     return { condition: 'd.user_id = ?', values: [user.id] }
   }
 
+  if (user.role === 'ADMIN') {
+    return {
+      condition: `EXISTS (
+        SELECT 1 FROM users admin
+        WHERE admin.id = ? AND admin.role = 'ADMIN' AND admin.is_active = 1
+      )`,
+      values: [user.id],
+    }
+  }
+
   return { condition: '', values: [] }
 }
 

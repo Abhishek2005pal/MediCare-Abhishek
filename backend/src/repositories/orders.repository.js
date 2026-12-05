@@ -11,6 +11,14 @@ function buildListConditions(filters, user) {
   if (user.role === 'PATIENT') {
     conditions.push('p.user_id = ?')
     values.push(user.id)
+  } else if (user.role === 'ADMIN') {
+    conditions.push(
+      `EXISTS (
+        SELECT 1 FROM users admin
+        WHERE admin.id = ? AND admin.role = 'ADMIN' AND admin.is_active = 1
+      )`,
+    )
+    values.push(user.id)
   }
 
   if (filters.status) {

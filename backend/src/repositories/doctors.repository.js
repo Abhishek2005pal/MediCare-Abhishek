@@ -130,6 +130,51 @@ async function findPublic(filters = {}, pagination, executor = pool) {
   return rows
 }
 
+function buildAdminDoctorConditions(search, adminUserId) {
+  const conditions = [
+    `EXISTS (
+      SELECT 1 FROM users admin
+      WHERE admin.id = ? AND admin.role = 'ADMIN' AND admin.is_active = 1
+    )`,
+  ]
+  const values = [adminUserId]
+
+  if (search) {
+    conditions.push(
+      `LOWER(CONCAT_WS(' ', u.name, u.email, u.phone, d.specialization, d.qualifications)) LIKE ?`,
+    )
+    values.push(`%${search.toLowerCase()}%`)
+  }
+
+  return { where: `WHERE ${conditions.join(' AND ')}`, values }
+}
+
+async function countAdminDoctors(search, adminUserId, executor = pool) {
+  const { where, values } = buildAdminDoctorConditions(search, adminUserId)
+  const [rows] = await executor.execute(
+    `SELECT COUNT(*) AS total
+     FROM doctors d
+     JOIN users u ON u.id = d.user_id
+     ${where}`,
+    values,
+  )
+
+  return Number(rows[0].total)
+}
+
+async function findAdminDoctors(search, adminUserId, pagination, executor = pool) {
+  const { where, values } = buildAdminDoctorConditions(search, adminUserId)
+  const [rows] = await executor.execute(
+    `${DOCTOR_SELECT}
+     ${where}
+     ORDER BY u.name ASC, d.id ASC
+     LIMIT ? OFFSET ?`,
+    [...values, pagination.limit, pagination.offset],
+  )
+
+  return rows
+}
+
 async function findMatchingPublic(filters = {}, executor = pool) {
   const { where, values } = buildDoctorFilters(filters)
   const [rows] = await executor.execute(
@@ -380,12 +425,14 @@ async function updateDoctorStatus(id, isActive, executor = pool) {
 }
 
 module.exports = {
+  countAdminDoctors,
   countPublic,
   countReviews,
   countSpecializations,
   createDoctor,
   createReview,
   findByUserId,
+  findAdminDoctors,
   findCompletedAppointmentForReview,
   findMatchingPublic,
   findPublic,

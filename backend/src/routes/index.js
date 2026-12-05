@@ -10,6 +10,8 @@ const prescriptionsRoutes = require('./prescriptions.routes')
 const medicinesRoutes = require('./medicines.routes')
 const labBookingsRoutes = require('./labBookings.routes')
 const ordersRoutes = require('./orders.routes')
+const dashboardRoutes = require('./dashboard.routes')
+const adminRoutes = require('./admin.routes')
 
 const router = express.Router()
 
@@ -17,12 +19,14 @@ router.use('/auth', authRoutes)
 router.use('/profile', profileRoutes)
 router.use('/doctors', doctorsRoutes)
 router.use('/admin/doctors', adminDoctorsRoutes)
+router.use('/admin', adminRoutes)
 router.use('/appointments', appointmentsRoutes)
 router.use('/prescriptions', prescriptionsRoutes)
 router.use('/medicines', medicinesRoutes)
 router.use('/lab-bookings', labBookingsRoutes)
 router.use('/orders', ordersRoutes)
 router.use('/doctor', doctorQueueRoutes)
+router.use('/dashboard', dashboardRoutes)
 router.use(healthRoutes)
 
 module.exports = router

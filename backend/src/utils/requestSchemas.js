@@ -397,7 +397,23 @@ const labBookingOrderSchema = z
   })
   .strict()
 
+const adminListQuerySchema = z
+  .object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+    search: z.string().trim().max(120).optional(),
+  })
+  .strict()
+
+const adminExportParamsSchema = z
+  .object({
+    type: z.enum(['appointments', 'patients', 'orders']),
+  })
+  .strict()
+
 module.exports = {
+  adminExportParamsSchema,
+  adminListQuerySchema,
   appointmentCreateSchema,
   appointmentListQuerySchema,
   appointmentQueueQuerySchema,
