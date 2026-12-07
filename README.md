@@ -42,13 +42,21 @@ npm --prefix backend install
 npm --prefix backend run db:check
 ```
 
-For a clean database restore, run:
+To reset the configured database from `schema.sql` and `seed.sql`, run:
 
 ```powershell
 npm --prefix backend run db:setup
 ```
 
-**Warning:** `db:setup` drops every table in the configured database before creating the schema and demo data. Back up data first and confirm that the configured database is the intended one. Alternatively, in phpMyAdmin select the existing database, open **Import**, choose [`database/medicare_dump.sql`](./database/medicare_dump.sql), and import it. Use one restore method, not both. `db:check` can report a missing `users` table before the first restore.
+**Warning:** `db:setup` drops every table in the configured database before recreating the schema and demo data. Back up data first and confirm that the configured database is the intended one.
+
+To restore the committed [`database/medicare_dump.sql`](./database/medicare_dump.sql), use a pre-created **empty** database. From Windows Command Prompt (replace the uppercase placeholders; `-p` prompts for the password):
+
+```text
+mysql -h HOST -P PORT -u USER -p DATABASE < database/medicare_dump.sql
+```
+
+Alternatively, in phpMyAdmin select the empty existing database, open **Import**, choose `database/medicare_dump.sql`, and import it. Do not run `db:setup` and import the dump as consecutive restore steps. `db:check` can report a missing `users` table before the first restore.
 
 ### 3. Start the backend
 
