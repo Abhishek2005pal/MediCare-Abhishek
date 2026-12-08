@@ -36,13 +36,6 @@ const ROLES = [
   },
 ]
 
-const DEMO_ACCOUNTS = [
-  ['Admin', 'admin@medicare.in', 'admin123'],
-  ['Doctor', 'dr.rao@medicare.in', 'doctor123'],
-  ['Patient', 'priya@medicare.in', 'patient123'],
-  ['Pharmacist', 'pharma@medicare.in', 'pharma123'],
-]
-
 export default function LoginPage() {
   const { login, user, loading } = useAuth()
   const toast = useToast()
@@ -202,20 +195,6 @@ export default function LoginPage() {
             Don&apos;t have an account? <Link to="/register">Register</Link>
           </p>
 
-          <aside className="demo-accounts">
-            <div className="demo-accounts-heading">
-              <span aria-hidden="true">i</span>
-              <strong>Demo accounts</strong>
-            </div>
-            <ul>
-              {DEMO_ACCOUNTS.map(([role, email, password]) => (
-                <li key={email}>
-                  <span>{role}</span>
-                  <code>{email} / {password}</code>
-                </li>
-              ))}
-            </ul>
-          </aside>
         </div>
       </section>
     </main>
